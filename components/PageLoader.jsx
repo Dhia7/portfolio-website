@@ -141,7 +141,7 @@ export default function PageLoader({ onLoadComplete }) {
         className={styles.loaderContainer}
         initial={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.6, ease: "easeInOut" }}
+        transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
       >
         <div className={styles.loaderContent}>
           <motion.div
@@ -187,9 +187,10 @@ export default function PageLoader({ onLoadComplete }) {
             <div className={styles.progressBar}>
               <motion.div
                 className={styles.progressFill}
-                initial={{ width: 0 }}
-                animate={{ width: `${progress}%` }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
+                style={{ width: "100%", originX: 0 }}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: progress / 100 }}
+                transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
               >
                 <motion.div
                   className={styles.progressGlow}

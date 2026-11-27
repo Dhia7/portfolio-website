@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import { experiences } from "../../lib/portfolio";
 import Icon from "./Icons";
 import Press from "./Press";
@@ -16,17 +16,19 @@ export default function Experience() {
         </Reveal>
 
         <div className="relative grid gap-8">
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 hidden w-0.5 bg-[var(--accent-fill)] md:block"
-            style={{ left: "-1.25rem", originY: 0 }}
-            initial={{ scaleY: 0 }}
-            whileInView={{ scaleY: 1 }}
-            viewport={{ once: true, margin: "0px 0px -12% 0px" }}
-            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          />
+          <MotionConfig reducedMotion="never">
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 bottom-0 hidden w-0.5 bg-[var(--accent-fill)] md:block"
+              style={{ left: "-1.25rem", originY: 0 }}
+              initial={{ scaleY: 0 }}
+              whileInView={{ scaleY: 1 }}
+              viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+              transition={{ duration: 0.55, ease: [0.23, 1, 0.32, 1] }}
+            />
+          </MotionConfig>
           {experiences.map((job, index) => (
-            <Press key={job.role} from="left" delay={0.12 + index * 0.14}>
+            <Press key={job.role} from="left" delay={index * 0.08}>
               <article
                 className={`job-card glass-card rounded-3xl p-8 md:p-10${job.tone === "bronze" ? " job-pigment-bronze" : ""}`}
               >

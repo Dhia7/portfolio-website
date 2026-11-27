@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion, MotionConfig } from "framer-motion";
+import { motion, MotionConfig, useMotionValue, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 import { profile } from "../../lib/portfolio";
 import Icon from "./Icons";
@@ -10,19 +10,24 @@ import { TextEffect } from "../TextEffect";
 export default function Hero({ onNavigate }) {
   const cardRef = useRef(null);
   const [leadDone, setLeadDone] = useState(false);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const tilt = { stiffness: 100, damping: 14, mass: 0.7 };
+  const rotateX = useSpring(useTransform(pointerY, (y) => y * -6), tilt);
+  const rotateY = useSpring(useTransform(pointerX, (x) => x * 8), tilt);
 
   const tiltCard = (event) => {
     const card = cardRef.current;
     if (!card) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg)`;
+    pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
+    pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
   };
 
   const resetCard = () => {
-    if (cardRef.current) cardRef.current.style.transform = "";
+    pointerX.set(0);
+    pointerY.set(0);
   };
 
   return (
@@ -93,17 +98,16 @@ export default function Hero({ onNavigate }) {
             </TextEffect>
           </MotionConfig>
           <motion.div
-            className="flex flex-wrap gap-4"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            whileInView={{ clipPath: "inset(0 0 0% 0)" }}
-            viewport={{ once: true, amount: 0.8 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            className="hero-actions flex flex-wrap gap-4"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.35, ease: [0.23, 1, 0.32, 1] }}
           >
             <a
               href="#work"
               id="hero-work-btn"
               onClick={(event) => onNavigate("work", event)}
-              className="hover-zoom btn-accent rounded-xl px-8 py-4 font-bold"
+              className="btn-accent inline-flex items-center rounded-xl px-8 py-4 font-bold"
             >
               View Projects
             </a>
@@ -111,46 +115,57 @@ export default function Hero({ onNavigate }) {
               href="#contact"
               id="hero-contact-btn"
               onClick={(event) => onNavigate("contact", event)}
-              className="hover-zoom btn-quiet glass-card rounded-xl px-8 py-4 font-bold"
+              className="btn-quiet glass-card inline-flex items-center rounded-xl px-8 py-4 font-bold"
             >
               Say Hello
             </a>
           </motion.div>
         </motion.div>
 
-        <motion.div
-          className="relative order-1 md:order-2"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <div
-            ref={cardRef}
-            className="portrait-card relative mx-auto w-full max-w-[240px] sm:max-w-[320px] md:max-w-[420px]"
-            onMouseMove={tiltCard}
-            onMouseLeave={resetCard}
-          >
-            <div className="absolute -inset-4 rounded-full bg-[var(--accent-fill)] opacity-20" />
-            <div className="absolute -inset-4 rounded-full border border-[var(--border-color)]" />
-            <div className="portrait-print relative z-10 aspect-square w-full overflow-hidden rounded-full bg-[#252527] shadow-2xl">
-              <Image
-                src={profile.portrait}
-                alt={profile.name}
-                fill
-                priority
-                unoptimized
-                sizes="(max-width: 768px) 90vw, 420px"
-                className="object-contain object-center"
-              />
-            </div>
-            <div className="chip-settle glass-card absolute top-[6%] right-[2%] z-20 rounded-xl p-2.5 md:rounded-2xl md:p-4">
-              <Icon name="sparkles" className="h-5 w-5 text-[var(--accent-ink)] md:h-8 md:w-8" />
-            </div>
-            <div className="chip-settle chip-settle-late glass-card absolute bottom-[6%] left-[2%] z-20 rounded-xl p-2.5 md:rounded-2xl md:p-4">
-              <Icon name="code" className="h-5 w-5 text-[var(--accent-ink)] md:h-8 md:w-8" />
-            </div>
-          </div>
-        </motion.div>
+        <div className="relative order-1 md:order-2">
+          <MotionConfig reducedMotion="never">
+            <motion.div
+              ref={cardRef}
+              className="portrait-card relative mx-auto w-full max-w-[240px] sm:max-w-[320px] md:max-w-[420px]"
+              style={{ rotateX, rotateY, transformPerspective: 900 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.12, ease: [0.23, 1, 0.32, 1] }}
+              onMouseMove={tiltCard}
+              onMouseLeave={resetCard}
+            >
+              <div className="absolute -inset-4 rounded-full bg-[var(--accent-fill)] opacity-20" />
+              <div className="absolute -inset-4 rounded-full border border-[var(--border-color)]" />
+              <div className="portrait-print relative z-10 aspect-square w-full overflow-hidden rounded-full bg-[#252527] shadow-2xl">
+                <Image
+                  src={profile.portrait}
+                  alt={profile.name}
+                  fill
+                  priority
+                  unoptimized
+                  sizes="(max-width: 768px) 90vw, 420px"
+                  className="object-contain object-center"
+                />
+              </div>
+              <motion.div
+                className="glass-card absolute top-[6%] right-[2%] z-20 rounded-xl p-2.5 md:rounded-2xl md:p-4"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: "spring", duration: 0.55, bounce: 0.18, delay: 0.4 }}
+              >
+                <Icon name="sparkles" className="h-5 w-5 text-[var(--accent-ink)] md:h-8 md:w-8" />
+              </motion.div>
+              <motion.div
+                className="glass-card absolute bottom-[6%] left-[2%] z-20 rounded-xl p-2.5 md:rounded-2xl md:p-4"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: "spring", duration: 0.55, bounce: 0.18, delay: 0.52 }}
+              >
+                <Icon name="code" className="h-5 w-5 text-[var(--accent-ink)] md:h-8 md:w-8" />
+              </motion.div>
+            </motion.div>
+          </MotionConfig>
+        </div>
       </div>
     </section>
   );

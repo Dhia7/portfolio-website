@@ -103,7 +103,7 @@ export default function SiteNav({ activeSection, onNavigate }) {
 
           <button
             type="button"
-            className="glass-card flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-primary)] lg:hidden"
+            className="menu-toggle glass-card flex h-10 w-10 items-center justify-center rounded-xl text-[var(--text-primary)] lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((value) => !value)}
@@ -116,8 +116,8 @@ export default function SiteNav({ activeSection, onNavigate }) {
 
       <div
         id="mobile-nav"
-        className={`fixed inset-0 top-[4.5rem] z-[-1] flex items-center justify-center bg-[var(--bg-main)] transition-opacity duration-300 lg:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
+        className={`mobile-nav fixed inset-0 top-[4.5rem] z-[-1] flex items-center justify-center bg-[var(--bg-main)] lg:hidden ${
+          open ? "is-open opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
         <ul className="font-display flex flex-col items-center gap-8 text-2xl font-bold">
